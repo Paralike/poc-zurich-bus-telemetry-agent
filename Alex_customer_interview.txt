@@ -1,0 +1,41 @@
+Customer Interview Transcript
+
+Adam: Thanks for taking the time to chat with me today, Alex. To start, what patterns have you noticed regarding bus punctuality, and how does it influence your choice of using the bus?
+
+Alex: Sure. One thing I’ve noticed is that there are usually additional buses or lines during rush hours, which helps a bit. But at the same time, during peak hours when there are traffic jams, the buses often get delayed. In my neighborhood, there aren’t enough lines to spread the load, so delays can stack up.
+
+Adam: So when delays happen, does that make you reconsider using the bus?
+
+Alex: Not really—I still use it, because for short distances it’s the most convenient option. But I do plan more buffer time if I know I’ll be traveling during rush hour.
+
+Adam: That makes sense. How well do you feel the bus network serves your daily needs overall? Are there any gaps you’ve noticed?
+
+Alex: Overall, it’s actually pretty good. In Zurich, buses are mainly for short trips. If you want to go further, you just switch to trains. The SBB app is really helpful—it tells you exactly when to change and where. I don’t think there are major gaps in coverage, but the syncing with trains isn’t always great.
+
+Adam: Could you give me an example of that syncing issue?
+
+Alex: Yeah, for example, once it took me 35 minutes to get to Zurich, but 15 of those minutes were just waiting at the station for the train connection. So the connections aren’t always optimized.
+
+Adam: Got it. Now, disruptions are something a lot of people experience. Can you describe a time when a disruption occurred and how effectively it was managed from your perspective?
+
+Alex: Honestly, I haven’t run into many big disruptions. Sometimes a bus is a few minutes late, or there’s a broken bus, but that’s rare. It’s usually small stuff.
+
+Adam: And when that happens, do they handle it well?
+
+Alex: Yeah, I’d say so. Usually it’s just a short delay, so it’s not a big deal.
+
+Adam: Okay. Another common issue in transit systems is bus bunching. Have you ever noticed buses arriving in clusters instead of at regular intervals, and how did that affect your trip?
+
+Alex: That doesn’t really happen often here. It’s very rare. Maybe once in a while if there’s traffic congestion, but generally the buses are pretty well spaced.
+
+Adam: Good to know. How about integration—how do you find the connection between buses and other forms of transportation, like trams, trains, or bikes?
+
+Alex: I think the integration is generally good. Like I said earlier, buses are mainly to get you to the train station. From there, you’ve got the trains, and at the stations you also have public bike stations or bike garages, so it’s easy to switch modes. The only real issue is timing. The buses don’t always line up perfectly with the trains.
+
+Adam: That’s very clear. Finally, if you could change or improve a few things about the Zurich bus system, what would make the biggest difference to your experience?
+
+Alex: I’d say the biggest thing is adding more bus lines, because right now buses get stuck in traffic with the cars. If there were more routes, it could help ease that problem. Also, the ticket prices feel expensive, and the zone system is a bit too complicated. If they simplified that, it would definitely improve the experience.
+
+Adam: That’s super helpful, Alex. Thanks so much for sharing your perspective—it gives me a much clearer picture.
+
+Alex: Happy to help!

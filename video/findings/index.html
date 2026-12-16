@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Findings clips</title>
+<!-- Open to preview all five clips; render.py makes the MP4s. Wording comes from presentation/presentation.html. -->
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#101112;color:#efefef;font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;display:block}
+#bar{position:absolute;left:0;right:0;bottom:0;height:92px;padding:8px 18px;background:#191919;border-top:1px solid #303234}
+#say{font-size:17px;color:#d2d3d5;height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ctl{display:flex;gap:8px;align-items:center}
+button{font:600 15px "Segoe UI",system-ui,sans-serif;color:#efefef;background:#26282a;border:1px solid #44474a;border-radius:6px;height:36px;padding:0 14px;cursor:pointer}
+button.on{background:#338ced;border-color:#338ced;color:#fff}
+#seek{flex:1;accent-color:#338ced}
+#time{font-variant-numeric:tabular-nums;font-size:15px;color:#a9abad;width:92px;text-align:right}
+.record #bar{display:none}
+</style>
+</head>
+<body>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<div id="bar">
+  <div id="say"></div>
+  <div id="ctl"><button id="play">Pause</button><button data-c="-1" class="on">All</button><button data-c="0">1 Market research</button><button data-c="1">2 Customer interview</button><button data-c="2">3 Personas</button><button data-c="3">4 Data sources</button><button data-c="4">5 Outcome</button>
+  <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><span id="time"></span></div>
+</div>
+<script src="kit.js"></script>
+<script src="clips/1_market_research.js"></script>
+<script src="clips/2_customer_interview.js"></script>
+<script src="clips/3_personas.js"></script>
+<script src="clips/4_data_sources.js"></script>
+<script src="clips/5_outcome.js"></script>
+<script>
+if (new URLSearchParams(location.search).has("record")) document.body.className = "record";
+else {
+  const $ = s => document.querySelector(s); let only = -1, at = 0, playing = true, last = performance.now();
+  const total = () => only < 0 ? CLIPS.reduce((a, c) => a + c.dur, 0) : CLIPS[only].dur;
+  const fit = () => { const s = Math.min(innerWidth / 1920, (innerHeight - 92) / 1080); $("#stage").style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${(innerHeight - 92 - 1080 * s) / 2}px) scale(${s})`; };
+  const show = () => { let i = Math.max(only, 0), t = at; if (only < 0) while (i < CLIPS.length - 1 && t >= CLIPS[i].dur) t -= CLIPS[i++].dur; renderClip(i, t); $("#say").textContent = CLIPS[i].title; $("#seek").value = at / total() * 1000; $("#time").textContent = `${at.toFixed(1)} / ${total()} s`; };
+  const toggle = v => { playing = v; $("#play").textContent = v ? "Pause" : "Play"; };
+  $("#play").onclick = () => toggle(!playing);
+  $("#seek").oninput = e => { toggle(false); at = e.target.value / 1000 * total(); show(); };
+  document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { only = +b.dataset.c; at = 0; toggle(true); document.querySelectorAll("[data-c]").forEach(x => x.classList.toggle("on", x === b)); });
+  addEventListener("resize", fit); fit();
+  requestAnimationFrame(function tick(now) { if (playing) { at = (at + (now - last) / 1000) % total(); show(); } last = now; requestAnimationFrame(tick); });
+}
+</script>
+</body>
+</html>

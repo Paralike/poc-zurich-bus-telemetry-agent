@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vertical clips</title>
+<!-- Open to preview the six vertical infographics with the recorded voice; build.py makes the finished video. -->
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#101112;color:#efefef;font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}
+#stage{display:block}
+#bar{position:fixed;left:8px;bottom:8px;display:flex;gap:6px}
+button{font:600 15px "Segoe UI",system-ui,sans-serif;color:#efefef;background:#26282a;border:1px solid #44474a;border-radius:6px;height:36px;padding:0 12px;cursor:pointer}
+body:not(.record) #stage{height:calc(100vh - 56px);margin:0 auto}
+.record #bar{display:none}
+</style>
+</head>
+<body>
+<canvas id="stage" width="1080" height="1920"></canvas>
+<div id="bar"></div>
+<script src="../findings/kit.js"></script>
+<script src="stage.js"></script>
+<script src="clips/1_market_research.js"></script>
+<script src="clips/2_customer_interview.js"></script>
+<script src="clips/3_persona_creation.js"></script>
+<script src="clips/4_data_sources.js"></script>
+<script src="clips/5_anomaly_detection.js"></script>
+<script src="clips/6_market_opportunity.js"></script>
+<script>
+if (new URLSearchParams(location.search).has("record")) document.body.className = "record";
+else {
+  const audio = new Audio(); let now = 0;
+  const play = i => { now = i; const c = CLIPS[i]; audio.src = "../" + encodeURIComponent(c.voice); audio.onloadedmetadata = () => { audio.currentTime = c.from; audio.play(); }; };
+  CLIPS.forEach((c, i) => { const b = document.createElement("button"); b.textContent = `${c.n} ${c.title}`; b.onclick = () => play(i); document.getElementById("bar").append(b); });
+  requestAnimationFrame(function tick() { const c = CLIPS[now]; renderClip(now, clamp(audio.currentTime - c.from, 0, durOf(c) - .25)); requestAnimationFrame(tick); });
+}
+</script>
+</body>
+</html>

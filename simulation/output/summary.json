@@ -1,0 +1,197 @@
+{
+ "vehicles": 12,
+ "window": [
+  "07:00:00",
+  "09:30:00"
+ ],
+ "messages": 12210,
+ "predictions": 4025,
+ "scoring_ms_median": 22.9,
+ "scoring_ms_p95": 37.8,
+ "hindsight": {
+  "n": 3771,
+  "positives": 1128,
+  "precision": 0.905373831775701,
+  "recall": 0.6870567375886525,
+  "fpr": 0.03064699205448354,
+  "tp": 775,
+  "fp": 81,
+  "fn": 353,
+  "tn": 2562,
+  "unknown": 34
+ },
+ "triggers": {
+  "T1": 1,
+  "T2": 1,
+  "T3": 5,
+  "T4": 1,
+  "T5": 1,
+  "T6": 1,
+  "T7": 1,
+  "T8": 1,
+  "T9": 6,
+  "T10": 4,
+  "T11": 5,
+  "T12": 5,
+  "T13": 2
+ },
+ "triggers_from_real_data": 9,
+ "triggers_in_fault_free_run": 11,
+ "incidents": 16,
+ "resolved": 15,
+ "faults": [
+  {
+   "id": "F1",
+   "label": "GPS receiver jumps 2 km away",
+   "truth": "gps_fault",
+   "start": 26040,
+   "end": 26220,
+   "detected": true,
+   "latency_s": 0,
+   "rules": [
+    "T6"
+   ],
+   "incidents": [
+    "INC-002"
+   ],
+   "cause_correct": true
+  },
+  {
+   "id": "F2",
+   "label": "Road blocked at Hardplatz",
+   "truth": "road_disruption",
+   "start": 26880,
+   "end": 27840,
+   "detected": true,
+   "latency_s": 600,
+   "rules": [
+    "T12"
+   ],
+   "incidents": [
+    "INC-004",
+    "INC-010"
+   ],
+   "cause_correct": true
+  },
+  {
+   "id": "F3",
+   "label": "Vehicle stops transmitting",
+   "truth": "feed_problem",
+   "start": 28800,
+   "end": 29220,
+   "detected": true,
+   "latency_s": 120,
+   "rules": [
+    "T5",
+    "T13"
+   ],
+   "incidents": [
+    "INC-006"
+   ],
+   "cause_correct": true
+  },
+  {
+   "id": "F4",
+   "label": "Messages arrive without position or trip",
+   "truth": "missing_data",
+   "start": 29280,
+   "end": 29700,
+   "detected": true,
+   "latency_s": 60,
+   "rules": [
+    "T4",
+    "T13"
+   ],
+   "incidents": [
+    "INC-008"
+   ],
+   "cause_correct": true
+  },
+  {
+   "id": "F5",
+   "label": "Vehicle leaves its route",
+   "truth": "route_diversion",
+   "start": 29820,
+   "end": 30300,
+   "detected": true,
+   "latency_s": 120,
+   "rules": [
+    "T7"
+   ],
+   "incidents": [
+    "INC-009"
+   ],
+   "cause_correct": true
+  },
+  {
+   "id": "F6",
+   "label": "Delay features freeze at zero for routes 33 and 83",
+   "truth": "model_input_error",
+   "start": 30120,
+   "end": 32160,
+   "detected": true,
+   "latency_s": 60,
+   "rules": [
+    "T2",
+    "T9",
+    "T10",
+    "T11"
+   ],
+   "incidents": [
+    "INC-010",
+    "INC-011",
+    "INC-013",
+    "INC-015"
+   ],
+   "cause_correct": true
+  },
+  {
+   "id": "F7",
+   "label": "Delay features inflated for one vehicle",
+   "truth": "model_input_error",
+   "start": 32400,
+   "end": 33000,
+   "detected": true,
+   "latency_s": 60,
+   "rules": [
+    "T1",
+    "T8",
+    "T12"
+   ],
+   "incidents": [
+    "INC-013",
+    "INC-015"
+   ],
+   "cause_correct": true
+  },
+  {
+   "id": "F8",
+   "label": "Delay features corrupted intermittently",
+   "truth": "model_input_error",
+   "start": 32880,
+   "end": 33720,
+   "detected": true,
+   "latency_s": 480,
+   "rules": [
+    "T3",
+    "T11"
+   ],
+   "incidents": [
+    "INC-015"
+   ],
+   "cause_correct": true
+  }
+ ],
+ "hindsight_fault_free": {
+  "n": 3795,
+  "positives": 735,
+  "precision": 0.8495440729483282,
+  "recall": 0.7605442176870748,
+  "fpr": 0.03235294117647059,
+  "tp": 559,
+  "fp": 99,
+  "fn": 176,
+  "tn": 2961,
+  "unknown": 10
+ }
+}

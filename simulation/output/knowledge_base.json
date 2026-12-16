@@ -1,0 +1,512 @@
+[
+ {
+  "id": "INC-001",
+  "opened": 24750,
+  "updated": 25350,
+  "status": "resolved",
+  "closed": 25350,
+  "cause": "congestion",
+  "confidence": 0.8,
+  "rules": [
+   "T12"
+  ],
+  "routes": [
+   "72",
+   "83"
+  ],
+  "vehicles": [
+   "72-3",
+   "83-3",
+   "83-6"
+  ],
+  "explanation": "Traffic congestion / ordinary operational delay on routes 72, 83. Raised by T12 correlated anomalies. Main evidence: 2 vehicles late but moving, no common location.",
+  "hindsight": {
+   "predictions": 33,
+   "wrong": 7
+  },
+  "action": null,
+  "recommendations": [
+   "No intervention; keep observing",
+   "If this recurs on the same route and hour, review the scheduled running time"
+  ]
+ },
+ {
+  "id": "INC-002",
+  "opened": 26040,
+  "updated": 26640,
+  "status": "resolved",
+  "closed": 26640,
+  "cause": "gps_fault",
+  "confidence": 0.92,
+  "rules": [
+   "T6"
+  ],
+  "routes": [
+   "83"
+  ],
+  "vehicles": [
+   "83-3"
+  ],
+  "explanation": "Faulty GPS positions on route 83. Raised by T6 implausible movement. Main evidence: 83-3: GPS implies 749 km/h, the odometer never exceeded 48 km/h.",
+  "hindsight": {
+   "predictions": 11,
+   "wrong": 0
+  },
+  "action": null,
+  "recommendations": [
+   "Reject positions that imply more than 90 km/h",
+   "Inspect the GNSS receiver"
+  ]
+ },
+ {
+  "id": "INC-003",
+  "opened": 26430,
+  "updated": 27030,
+  "status": "resolved",
+  "closed": 27030,
+  "cause": "model_limitation",
+  "confidence": 0.55,
+  "rules": [
+   "T11"
+  ],
+  "routes": [
+   "33",
+   "83"
+  ],
+  "vehicles": [
+   "33-1",
+   "83-6"
+  ],
+  "explanation": "Model misjudged correct input on routes 33, 83. Raised by T11 performance degradation. Main evidence: the model input was correct, but the prediction did not fit the observations.",
+  "hindsight": {
+   "predictions": 22,
+   "wrong": 0
+  },
+  "action": null,
+  "recommendations": [
+   "Add this episode to the training data",
+   "Review the decision threshold for this route"
+  ]
+ },
+ {
+  "id": "INC-007",
+  "opened": 28920,
+  "updated": 29520,
+  "status": "resolved",
+  "closed": 29520,
+  "cause": "road_disruption",
+  "confidence": 0.57,
+  "rules": [
+   "T12"
+  ],
+  "routes": [
+   "33",
+   "72"
+  ],
+  "vehicles": [
+   "33-3",
+   "72-1",
+   "72-3"
+  ],
+  "explanation": "Actual disruption on the road on routes 33, 72. Raised by T12 correlated anomalies. Main evidence: matches a report about Hardplatz.",
+  "hindsight": {
+   "predictions": 24,
+   "wrong": 1
+  },
+  "action": null,
+  "recommendations": [
+   "Publish a passenger notice and consider short-turning vehicles before the blockage",
+   "Add 'stationary vehicles nearby' as a model feature, so one blocked bus warns the next"
+  ]
+ },
+ {
+  "id": "INC-006",
+  "opened": 28920,
+  "updated": 29580,
+  "status": "resolved",
+  "closed": 29580,
+  "cause": "feed_problem",
+  "confidence": 0.91,
+  "rules": [
+   "T5",
+   "T13"
+  ],
+  "routes": [
+   "72"
+  ],
+  "vehicles": [
+   "72-1"
+  ],
+  "explanation": "Vehicle feed interrupted on route 72. Raised by T5 stale data, T13 confidence anomaly. Main evidence: no message from 72-1 for 190 s.",
+  "hindsight": {
+   "predictions": 4,
+   "wrong": 1
+  },
+  "action": null,
+  "recommendations": [
+   "Check the on-board unit and its radio link",
+   "Suppress predictions once a vehicle is stale"
+  ]
+ },
+ {
+  "id": "INC-008",
+  "opened": 29340,
+  "updated": 30090,
+  "status": "resolved",
+  "closed": 30090,
+  "cause": "missing_data",
+  "confidence": 0.91,
+  "rules": [
+   "T4",
+   "T13"
+  ],
+  "routes": [
+   "33"
+  ],
+  "vehicles": [
+   "33-1"
+  ],
+  "explanation": "Vehicle sends incomplete GTFS data on route 33. Raised by T4 missing data, T13 confidence anomaly. Main evidence: 73% of the recent messages of 33-1 have no position.",
+  "hindsight": {
+   "predictions": 5,
+   "wrong": 2
+  },
+  "action": null,
+  "recommendations": [
+   "Validate messages at ingestion and mark incomplete ones",
+   "Lower the trust in predictions for this vehicle"
+  ]
+ },
+ {
+  "id": "INC-009",
+  "opened": 29940,
+  "updated": 30540,
+  "status": "resolved",
+  "closed": 30540,
+  "cause": "route_diversion",
+  "confidence": 0.91,
+  "rules": [
+   "T7"
+  ],
+  "routes": [
+   "83"
+  ],
+  "vehicles": [
+   "83-4"
+  ],
+  "explanation": "Vehicle diverted from its route on route 83. Raised by T7 route deviation. Main evidence: 83-4 moved plausibly but was 374 m off its route.",
+  "hindsight": {
+   "predictions": 11,
+   "wrong": 0
+  },
+  "action": null,
+  "recommendations": [
+   "Confirm the diversion with the control room",
+   "Update the trip geometry while it lasts"
+  ]
+ },
+ {
+  "id": "INC-010",
+  "opened": 29940,
+  "updated": 31290,
+  "status": "resolved",
+  "closed": 31290,
+  "cause": "model_input_error",
+  "confidence": 0.71,
+  "rules": [
+   "T9",
+   "T10",
+   "T12"
+  ],
+  "routes": [
+   "33",
+   "83"
+  ],
+  "vehicles": [
+   "33-1",
+   "33-2",
+   "83-2",
+   "83-3",
+   "83-4",
+   "83-6"
+  ],
+  "explanation": "Model was fed corrupted features on routes 33, 83. Raised by T9 premature resolution, T10 delayed detection, T12 correlated anomalies. Main evidence: recomputed last_delay, live_delay, overdue of 33-1 differ from the model input. With clean input the model gives 33-1 6% instead of 0%.",
+  "hindsight": {
+   "predictions": 216,
+   "wrong": 60
+  },
+  "action": {
+   "name": "rebuild_features",
+   "state": "applied",
+   "t": 30180,
+   "applied": 31080
+  },
+  "recommendations": [
+   "Rebuild the feature state from the raw message log",
+   "Compare live features with a recomputed sample continuously"
+  ]
+ },
+ {
+  "id": "INC-011",
+  "opened": 30180,
+  "updated": 31290,
+  "status": "resolved",
+  "closed": 31290,
+  "cause": "model_input_error",
+  "confidence": 0.69,
+  "rules": [
+   "T2",
+   "T9",
+   "T10"
+  ],
+  "routes": [
+   "83"
+  ],
+  "vehicles": [
+   "83-1",
+   "83-3"
+  ],
+  "explanation": "Model was fed corrupted features on route 83. Raised by T2 potential false negative, T9 premature resolution, T10 delayed detection. Main evidence: recomputed live_delay, last_delay, overdue of 83-1 differ from the model input. With clean input the model gives 83-1 99% instead of 0%.",
+  "hindsight": {
+   "predictions": 56,
+   "wrong": 40
+  },
+  "action": {
+   "name": "rebuild_features",
+   "state": "applied",
+   "t": 30180,
+   "applied": 31080
+  },
+  "recommendations": [
+   "Rebuild the feature state from the raw message log",
+   "Compare live features with a recomputed sample continuously"
+  ]
+ },
+ {
+  "id": "INC-004",
+  "opened": 27330,
+  "updated": 32280,
+  "status": "resolved",
+  "closed": 32280,
+  "cause": "road_disruption",
+  "confidence": 0.74,
+  "rules": [
+   "T11",
+   "T12"
+  ],
+  "routes": [
+   "83"
+  ],
+  "vehicles": [
+   "83-1",
+   "83-2",
+   "83-3",
+   "83-6"
+  ],
+  "explanation": "Actual disruption on the road on route 83. Raised by T11 performance degradation, T12 correlated anomalies. Main evidence: 2 vehicles stand still within 600 m: 83-1, 83-3.",
+  "hindsight": {
+   "predictions": 624,
+   "wrong": 144
+  },
+  "action": null,
+  "recommendations": [
+   "Publish a passenger notice and consider short-turning vehicles before the blockage",
+   "Add 'stationary vehicles nearby' as a model feature, so one blocked bus warns the next"
+  ]
+ },
+ {
+  "id": "INC-012",
+  "opened": 31770,
+  "updated": 32370,
+  "status": "resolved",
+  "closed": 32370,
+  "cause": "model_limitation",
+  "confidence": 0.86,
+  "rules": [
+   "T3"
+  ],
+  "routes": [
+   "83"
+  ],
+  "vehicles": [
+   "83-2"
+  ],
+  "explanation": "Model misjudged correct input on route 83. Raised by T3 prediction instability. Main evidence: the model input was correct, but the prediction did not fit the observations.",
+  "hindsight": {
+   "predictions": 11,
+   "wrong": 3
+  },
+  "action": null,
+  "recommendations": [
+   "Add this episode to the training data",
+   "Review the decision threshold for this route"
+  ]
+ },
+ {
+  "id": "INC-005",
+  "opened": 28230,
+  "updated": 32430,
+  "status": "resolved",
+  "closed": 32430,
+  "cause": "road_disruption",
+  "confidence": 0.53,
+  "rules": [
+   "T11"
+  ],
+  "routes": [
+   "83"
+  ],
+  "vehicles": [
+   "83-1",
+   "83-2",
+   "83-3",
+   "83-6"
+  ],
+  "explanation": "Actual disruption on the road on route 83. Raised by T11 performance degradation. Main evidence: matches a report about Hardplatz.",
+  "hindsight": {
+   "predictions": 524,
+   "wrong": 111
+  },
+  "action": null,
+  "recommendations": [
+   "Publish a passenger notice and consider short-turning vehicles before the blockage",
+   "Add 'stationary vehicles nearby' as a model feature, so one blocked bus warns the next"
+  ]
+ },
+ {
+  "id": "INC-013",
+  "opened": 31890,
+  "updated": 33000,
+  "status": "resolved",
+  "closed": 33000,
+  "cause": "model_input_error",
+  "confidence": 0.62,
+  "rules": [
+   "T1",
+   "T8",
+   "T9",
+   "T10"
+  ],
+  "routes": [
+   "33",
+   "72"
+  ],
+  "vehicles": [
+   "33-3",
+   "72-3"
+  ],
+  "explanation": "Model was fed corrupted features on routes 33, 72. Raised by T1 potential false positive, T8 severity mismatch, T9 premature resolution, T10 delayed detection. Main evidence: recomputed live_delay, last_delay, overdue of 72-3 differ from the model input. With clean input the model gives 72-3 0% instead of 97%.",
+  "hindsight": {
+   "predictions": 56,
+   "wrong": 20
+  },
+  "action": {
+   "name": "rebuild_features",
+   "state": "applied",
+   "t": 31890,
+   "applied": 32790
+  },
+  "recommendations": [
+   "Rebuild the feature state from the raw message log",
+   "Compare live features with a recomputed sample continuously"
+  ]
+ },
+ {
+  "id": "INC-014",
+  "opened": 32460,
+  "updated": 33060,
+  "status": "resolved",
+  "closed": 33060,
+  "cause": "model_limitation",
+  "confidence": 0.86,
+  "rules": [
+   "T3"
+  ],
+  "routes": [
+   "83"
+  ],
+  "vehicles": [
+   "83-1"
+  ],
+  "explanation": "Model misjudged correct input on route 83. Raised by T3 prediction instability. Main evidence: the model input was correct, but the prediction did not fit the observations.",
+  "hindsight": {
+   "predictions": 11,
+   "wrong": 3
+  },
+  "action": null,
+  "recommendations": [
+   "Add this episode to the training data",
+   "Review the decision threshold for this route"
+  ]
+ },
+ {
+  "id": "INC-015",
+  "opened": 32670,
+  "updated": 33780,
+  "status": "resolved",
+  "closed": 33780,
+  "cause": "model_input_error",
+  "confidence": 0.91,
+  "rules": [
+   "T3",
+   "T11",
+   "T12"
+  ],
+  "routes": [
+   "33",
+   "72",
+   "83"
+  ],
+  "vehicles": [
+   "33-2",
+   "33-3",
+   "72-3",
+   "83-1",
+   "83-2",
+   "83-3"
+  ],
+  "explanation": "Model was fed corrupted features on routes 33, 72, 83. Raised by T3 prediction instability, T11 performance degradation, T12 correlated anomalies. Main evidence: recomputed live_delay, last_delay, overdue of 83-1 differ from the model input. With clean input the model gives 83-1 0% instead of 98%.",
+  "hindsight": {
+   "predictions": 151,
+   "wrong": 27
+  },
+  "action": {
+   "name": "rebuild_features",
+   "state": "applied",
+   "t": 32670,
+   "applied": 33570
+  },
+  "recommendations": [
+   "Rebuild the feature state from the raw message log",
+   "Compare live features with a recomputed sample continuously"
+  ]
+ },
+ {
+  "id": "INC-016",
+  "opened": 33900,
+  "updated": 33900,
+  "status": "open",
+  "closed": null,
+  "cause": "model_limitation",
+  "confidence": 0.86,
+  "rules": [
+   "T3"
+  ],
+  "routes": [
+   "83"
+  ],
+  "vehicles": [
+   "83-5"
+  ],
+  "explanation": "Model misjudged correct input on route 83. Raised by T3 prediction instability. Main evidence: the model input was correct, but the prediction did not fit the observations.",
+  "hindsight": {
+   "predictions": 0,
+   "wrong": 0
+  },
+  "action": null,
+  "recommendations": [
+   "Add this episode to the training data",
+   "Review the decision threshold for this route"
+  ]
+ }
+]

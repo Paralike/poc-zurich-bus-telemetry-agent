@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zurich trolleybus monitoring: simulation</title>
+<style>
+:root{
+  --page:#101112; --panel:#191919; --line:#303234; --ink:#efefef; --ink2:#a9abad; --ink3:#77797c;
+  --good:#0aac23; --warn:#fbb315; --crit:#dc3c3d; --s1:#338ced; --s2:#e76624; --inject:#9887ef;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--page);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--page)}
+.panel{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.panel>h2{font-size:17px;font-weight:600;padding:12px 18px 0;display:flex;justify-content:space-between;align-items:baseline}
+.panel>h2 small{font-size:14px;font-weight:400;color:var(--ink2)}
+header{position:absolute;left:24px;right:24px;top:16px;height:48px;display:flex;align-items:center;justify-content:space-between}
+header b{font-size:24px;font-weight:600}
+#clock{font-size:34px;font-weight:600;font-variant-numeric:tabular-nums}
+#clock small{font-size:15px;font-weight:400;color:var(--ink2);margin-right:14px}
+#caption{position:absolute;left:24px;top:76px;width:1090px;height:112px}
+#caption .k{font-size:15px;font-weight:600;color:var(--ink2);margin-bottom:2px}
+#caption .k.inj{color:var(--inject)}
+#caption h1{font-size:29px;font-weight:600;line-height:1.2}
+#caption p{font-size:19px;line-height:1.36;color:#d2d3d5;margin-top:4px}
+#map{left:24px;top:200px;width:1090px;height:676px}
+#map canvas{position:absolute;inset:0;width:100%;height:100%}
+#legend{position:absolute;left:16px;bottom:12px;font-size:14px;color:var(--ink2);line-height:1.75;background:#191919d9;padding:4px 10px 4px 4px;border-radius:6px}
+#legend i{display:inline-block;width:34px;height:17px;border-radius:9px;vertical-align:-3px;margin:0 7px 0 12px;border:3px solid transparent}
+#legend i:first-of-type{margin-left:7px}
+#rules{left:24px;top:888px;width:1090px;height:168px}
+#chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:9px 18px}
+.chip{height:33px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;gap:8px;padding:0 9px;font-size:14px;color:var(--ink3);white-space:nowrap}
+.chip b{font-size:14px;width:27px}
+.chip span{flex:1}
+.chip.seen{color:var(--ink2);border-color:#55585b}
+.chip.hot{background:var(--warn);border-color:var(--warn);color:#191919}
+#model{left:1130px;top:76px;width:766px;height:336px}
+#hind{left:1130px;top:424px;width:766px;height:178px}
+#agent{left:1130px;top:614px;width:766px;height:442px}
+.row{position:absolute;left:18px;right:18px;height:22px;display:flex;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.row .id{width:54px;font-weight:600}
+.row .bar{position:relative;width:370px;height:11px;background:#2a2c2e;border-radius:0 4px 4px 0}
+.row .bar u{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+.row .pct{width:58px;text-align:right}
+.row .say{width:96px;padding-left:14px}
+.row .obs{width:148px;text-align:right;color:var(--ink2)}
+.row.off{opacity:.45}
+.row.clash .obs,.row.clash .say{color:#fff;font-weight:600}
+#thr{position:absolute;top:58px;bottom:10px;width:0;border-left:2px dashed #8b8e91}
+.colhead{position:absolute;top:38px;font-size:13px;color:var(--ink3)}
+#hind svg{position:absolute;left:0;top:34px}
+#hind svg text{font-size:13px;fill:var(--ink2)}
+#grades{position:absolute;right:18px;top:40px;width:228px;font-size:15px;line-height:1.75;font-variant-numeric:tabular-nums}
+#grades div{display:flex;justify-content:space-between}
+#grades span{color:var(--ink2)}
+#steps{position:absolute;left:18px;right:18px;top:42px}
+.step{display:flex;font-size:14px;line-height:18px;padding:3px 0;opacity:0}
+.step .n{width:24px;color:var(--ink3);text-align:right;padding-right:9px;font-variant-numeric:tabular-nums}
+.step .ti{width:178px;color:var(--ink2);flex:none}
+.step .tx{flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.step.key .tx{font-weight:600;color:#fff}
+#inc{position:absolute;left:18px;right:18px;bottom:9px;font-size:13px;color:var(--ink2);display:flex;gap:6px;flex-wrap:nowrap}
+#inc span{border:1px solid var(--line);border-radius:5px;padding:1px 6px;white-space:nowrap;cursor:pointer}
+#inc span.cur{border-color:#d2d3d5;color:#fff}
+.cover{position:absolute;inset:0;background:var(--page);padding:90px 120px;display:none}
+.cover h1{font-size:60px;font-weight:600;letter-spacing:-.5px;line-height:1.1}
+.cover .sub{font-size:27px;color:#c9cbcd;margin-top:16px;line-height:1.4;max-width:1500px}
+.cover svg{position:absolute;left:0;top:0}
+table{border-collapse:collapse;font-size:24px;margin-top:36px;width:1680px;font-variant-numeric:tabular-nums}
+th{font-weight:400;color:var(--ink2);text-align:left;font-size:17px;padding:6px 14px 6px 0;border-bottom:1px solid #55585b}
+td{padding:13px 14px 13px 0;border-bottom:1px solid var(--line)}
+.ok{color:#35c74b;font-weight:600}.no{color:#ff7b7c;font-weight:600}
+.facts{display:flex;gap:56px;margin-top:48px}
+.facts div{width:380px;font-size:19px;color:#c9cbcd;line-height:1.4}
+.facts b{display:block;font-size:40px;color:#fff;font-weight:600}
+#controls{position:fixed;left:0;right:0;bottom:0;height:44px;background:#191919;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 16px;font-size:14px}
+#controls button,#controls select{background:#2a2c2e;color:var(--ink);border:1px solid #55585b;border-radius:5px;height:28px;padding:0 12px;font:inherit}
+#controls input{flex:1}
+#tip{position:absolute;display:none;background:#000;border:1px solid #55585b;border-radius:6px;padding:8px 12px;font-size:15px;line-height:1.5;pointer-events:none;z-index:5}
+body.record #controls{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header><b>Trolleybus disruption model, watched by a second layer</b><div id="clock"></div></header>
+  <div id="caption"></div>
+  <div id="map" class="panel"><canvas width="1090" height="676"></canvas>
+    <div id="legend"></div><div id="tip"></div></div>
+  <div id="rules" class="panel"><h2>Monitoring rules <small>light up when violated</small></h2><div id="chips"></div></div>
+  <div id="model" class="panel"><h2>Random forest <small>probability of being 3+ min late within 10 min</small></h2>
+    <div class="colhead" style="left:530px">Model says</div><div class="colhead" style="right:18px">Observed delay</div><div id="rows"></div><div id="thr"></div></div>
+  <div id="hind" class="panel"><h2>Hindsight check <small>each prediction is graded 10 min later</small></h2><svg width="520" height="140"></svg><div id="grades"></div></div>
+  <div id="agent" class="panel"><h2><span id="atitle">Investigation agent</span> <small id="asub">waiting for a trigger</small></h2><div id="steps"></div><div id="inc"></div></div>
+  <div id="intro" class="cover"></div>
+  <div id="outro" class="cover"></div>
+</div>
+<div id="controls"><button id="play">Play</button><input id="seek" type="range" min="0" step="0.05" aria-label="Position"><select id="speed" aria-label="Speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select><span id="pos"></span></div>
+<script src="output/run.js"></script>
+<script>
+"use strict";
+const R = window.RUN, $ = s => document.querySelector(s);
+if (!R) document.body.innerHTML = "<p style='padding:40px'>No simulation output yet. Run: python -m monitoring.simulate</p>";
+const hm = s => { const [h, m, x = 0] = s.split(":").map(Number); return h * 3600 + m * 60 + x; };
+const two = n => String(n).padStart(2, "0");
+const clock = t => `${two(Math.floor(t / 3600))}:${two(Math.floor(t % 3600 / 60))}:${two(Math.floor(t % 60))}`;
+const delay = d => (d < 0 ? "-" : "+") + Math.floor(Math.abs(d) / 60) + ":" + two(Math.abs(d) % 60);
+const pct = x => x == null ? "–" : Math.round(x * 100) + "%";
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const STATUS = ["#0aac23", "#fbb315", "#dc3c3d"], FILL = ["#1d5a28", "#fbb315", "#dc3c3d"], SAYS = ["normal", "moderate", "severe"];
+const severity = d => d >= 360 ? 2 : d >= 180 ? 1 : 0;
+const vehicles = Object.keys(R.fleet);
+const incident = id => R.incidents.find(i => i.id === id);
+const firstTrigger = (rule, from) => R.triggers.find(t => t.rule === rule && t.t >= hm(from));
+const incidentOf = t => t && R.incidents.find(i => i.triggers.includes(t.id));
+const fault = id => R.summary.faults.find(f => f.id === id);
+
+/* ---------- storyline: video seconds -> simulated time ---------- */
+const INTRO = 12, OUTRO = 15;
+const id = (rule, from) => (incidentOf(firstTrigger(rule, from)) || {}).id;
+const repaired = incidentOf(firstTrigger("T2", "08:22"));
+const fixAt = repaired && repaired.action && repaired.action.applied || hm("08:38");
+const story = [
+  {d: 8, a: "07:00", b: "07:13:20", k: "Normal operation", h: "12 recorded buses, replayed as one morning",
+   p: "Real 2022 telemetry the model has never seen. Each pill is a bus: the fill is what the model says, the border is what is actually observed."},
+  {d: 3, a: "07:13:20", b: "07:14:10", k: "Injected fault 1", inj: 1, h: "A GPS receiver jumps 2 km away",
+   p: "Rule T6 fires at once: no trolleybus moves that fast."},
+  {d: 6, a: "07:14:10", b: "07:18", focus: id("T6", "07:10"), k: "Injected fault 1", inj: 1, h: "The agent takes over",
+   p: "It collects evidence in 13 steps. The odometer contradicts the GPS, so the receiver is at fault, not the traffic."},
+  {d: 6, a: "07:18", b: "07:27", focus: id("T11", "07:18"), k: "Real data, nothing injected", h: "The second layer catches a genuine weakness",
+   p: "Graded in hindsight, the model foresaw fewer than 60% of the delays that really followed. Rule T11 reports it."},
+  {d: 7, a: "07:27", b: "07:37:50", focus: id("T11", "07:18"), k: "Injected fault 2", inj: 1, h: "The road is blocked at Hardplatz",
+   p: "Buses that drive into the blocked area stand still. Their delay grows, and the model raises its probability."},
+  {d: 8, a: "07:37:50", b: "07:39", focus: id("T12", "07:30"), k: "Injected fault 2", inj: 1, h: "Several buses fail together: an actual disruption",
+   p: "The agent sees vehicles standing at the same place and finds a matching (simulated) bulletin. It alerts the control room."},
+  {d: 5, a: "07:39", b: "08:00", focus: id("T12", "07:30"), k: "Aftermath", h: "The delay stays after the road reopens",
+   p: "The agent re-checks every 10 minutes and keeps the incident open as long as the buses are late."},
+  {d: 6, a: "08:00", b: "08:06", focus: id("T5", "07:59"), k: "Injected fault 3", inj: 1, h: "Bus 72-1 stops transmitting",
+   p: "Its data goes stale (T5). The model is still confident, although it knows nothing new (T13)."},
+  {d: 6, a: "08:06", b: "08:14", focus: id("T4", "08:07"), k: "Injected fault 4", inj: 1, h: "Bus 33-1 sends messages without a position",
+   p: "Missing data (T4). The prediction is marked as unverifiable instead of being trusted."},
+  {d: 6, a: "08:14", b: "08:21:30", focus: id("T7", "08:16"), k: "Injected fault 5", inj: 1, h: "Bus 83-4 leaves its route",
+   p: "The movement is plausible but off the planned path (T7), so the agent concludes a diversion."},
+  {d: 7, a: "08:21:30", b: "08:26:50", focus: id("T2", "08:22"), k: "Injected fault 6", inj: 1, h: "Now the model itself is fed wrong numbers",
+   p: "The delay inputs for routes 33 and 83 freeze at zero. The model reports normal service while several buses are late."},
+  {d: 6, a: "08:26:50", b: "08:27:20", focus: id("T2", "08:22"), k: "Injected fault 6", inj: 1, h: "The agent proves it by recomputing the inputs",
+   p: "It replays the raw messages and compares. The inputs differ, so it proposes a rebuild and waits for a person to approve."},
+  {d: 2, a: "08:27:20", b: clock(fixAt - 10), focus: repaired && repaired.id, k: "Injected fault 6", inj: 1, h: "The agent proves it by recomputing the inputs",
+   p: "It replays the raw messages and compares. The inputs differ, so it proposes a rebuild and waits for a person to approve."},
+  {d: 8, a: clock(fixAt - 10), b: clock(fixAt + 240), focus: repaired && repaired.id, k: "Corrective action", h: "Approved, applied and verified",
+   p: "With clean inputs the affected predictions match the observed delays again. The agent checks this before closing the incident."},
+  {d: 5, a: clock(fixAt + 240), b: "08:59:50", focus: repaired && repaired.id, k: "Aftermath", h: "Hindsight arrives with a delay",
+   p: "Recall keeps falling after the repair: predictions made during the fault are only being graded now."},
+  {d: 7, a: "08:59:50", b: "09:05", focus: id("T1", "08:59"), k: "Injected fault 7", inj: 1, h: "The opposite error: a false alarm for 72-3",
+   p: "The model predicts a severe disruption while the bus is on time (T1, T8)."},
+  {d: 4, a: "09:05", b: "09:15:50", focus: id("T1", "08:59"), k: "Injected fault 8", inj: 1, h: "Predictions for 83-1 flicker",
+   p: "The status keeps switching between normal and disrupted (T3). Recomputing the inputs exposes the cause again."},
+  {d: 6, a: "09:15:50", b: "09:19:20", focus: id("T3", "09:09"), k: "Injected fault 8", inj: 1, h: "Predictions for 83-1 flicker",
+   p: "The status keeps switching between normal and disrupted (T3). Recomputing the inputs exposes the cause again."},
+];
+let acc = INTRO;
+for (const s of story) { s.v0 = acc; acc += s.d; s.v1 = acc; s.t0 = hm(s.a); s.t1 = hm(s.b); }
+const SIM_END = acc, TOTAL = acc + OUTRO;
+const segAt = v => story.find(s => v < s.v1) || story[story.length - 1];
+const simAt = v => { const s = segAt(v); return s.t0 + (s.t1 - s.t0) * clamp((v - s.v0) / s.d, 0, 1); };
+const videoOf = t => { const s = story.find(s => t <= s.t1) || story[story.length - 1]; return s.v0 + s.d * clamp((t - s.t0) / (s.t1 - s.t0), 0, 1); };
+const frameAt = t => R.frames[clamp(Math.floor((t - R.start) / 30), 0, R.frames.length - 1)];
+
+/* ---------- static parts ---------- */
+$("#legend").innerHTML = "Model:<i style='background:#1d5a28'></i>normal<i style='background:#fbb315'></i>moderate<i style='background:#dc3c3d'></i>severe<br>" +
+  "Observed:<i style='border-color:#0aac23'></i>on time<i style='border-color:#fbb315'></i>3+ min late<i style='border-color:#dc3c3d'></i>6+ min<i style='border:3px dashed #a9abad'></i>no data";
+$("#chips").innerHTML = Object.entries(R.rules).map(([k, n]) => `<div class="chip" id="c${k}"><b>${k}</b><span>${k === "T11" ? "Performance drop" : n}</span><em></em></div>`).join("");
+$("#rows").innerHTML = vehicles.map((v, i) => `<div class="row" id="r${v}" style="top:${59 + i * 22.4}px"><span class="id">${v}</span><span class="bar"><u></u></span><span class="pct"></span><span class="say"></span><span class="obs"></span></div>`).join("");
+$("#thr").style.left = 18 + 54 + 370 * R.threshold + "px";
+$("#steps").innerHTML = Array.from({length: 13}, (_, i) => `<div class="step" id="s${i + 1}"><span class="n">${i + 1}</span><span class="ti"></span><span class="tx"></span></div>`).join("");
+$("#s5").classList.add("key");
+
+/* ---------- map ---------- */
+const cv = $("#map canvas"), g = cv.getContext("2d"), W = 1090, H = 676;
+const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+cv.width = W * dpr; cv.height = H * dpr;
+const K = Math.cos(47.38 * Math.PI / 180);
+const all = Object.values(R.shapes).flat(2);
+const box = [0, 1].map(i => [Math.min(...all.map(p => p[i])), Math.max(...all.map(p => p[i]))]);
+const scale = Math.min((W - 90) / ((box[1][1] - box[1][0]) * K), (H - 110) / (box[0][1] - box[0][0]));
+const ox = (W - (box[1][1] - box[1][0]) * K * scale) / 2, oy = (H - 30 - (box[0][1] - box[0][0]) * scale) / 2;
+const xy = (lat, lon) => [ox + (lon - box[1][0]) * K * scale, oy + (box[0][1] - lat) * scale];
+const metre = scale / 111320;
+const base = document.createElement("canvas"); base.width = W * dpr; base.height = H * dpr;
+(() => {
+  const b = base.getContext("2d"); b.scale(dpr, dpr); b.lineJoin = b.lineCap = "round";
+  for (const [w, c] of [[9, "#25282a"], [4, "#4a4e52"]])
+    for (const lines of Object.values(R.shapes)) for (const l of lines) {
+      b.beginPath(); l.forEach((p, i) => b[i ? "lineTo" : "moveTo"](...xy(...p))); b.lineWidth = w; b.strokeStyle = c; b.stroke();
+    }
+  for (const p of Object.values(R.stops)) { b.beginPath(); b.arc(...xy(...p), 2.2, 0, 7); b.fillStyle = "#8b8e91"; b.fill(); }
+  b.font = "14px 'Segoe UI',system-ui,sans-serif"; b.fillStyle = "#a9abad";
+  const names = {"Hardplatz": [-10, 18, "right"], "Bucheggplatz": [10, -10], "Milchbuck": [12, 5], "Bahnhof Altstetten": [-10, -12, "right"], "Albisriederplatz": [-14, 8, "right"],
+    "Escher-Wyss-Platz": [-12, 0, "right"], "Triemli": [-10, 18, "right"], "Triemlispital": [10, 18], "Morgental": [12, 5], "Bahnhof Tiefenbrunnen": [-12, 16, "right"], "Bahnhof Enge": [12, 5],
+    "Schmiede Wiedikon": [12, 14], "Toblerplatz": [12, 5], "Klusplatz": [12, 5], "Hegibachplatz": [12, 5]};
+  for (const [n, [dx, dy, al]] of Object.entries(names)) if (R.stops[n]) { const p = xy(...R.stops[n]); b.textAlign = al || "left"; b.fillText(n, p[0] + dx, p[1] + dy); }
+})();
+function position(v, t) {
+  const a = R.track[v]; let lo = 0, hi = a.length - 1;
+  if (!a.length || t < a[0][0]) return null;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; a[m][0] <= t ? lo = m : hi = m - 1; }
+  const p = a[lo], q = a[lo + 1], age = t - p[0];
+  if (q && q[0] - p[0] <= 30) { const f = age / (q[0] - p[0]); return [p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f, 0]; }
+  return [p[1], p[2], age];
+}
+let pills = [];
+function drawMap(t, v) {
+  const f = frameAt(t);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(base, 0, 0); g.scale(dpr, dpr);
+  const pulse = .5 + .5 * Math.sin(v * 5), block = fault("F2");
+  if (t >= block.start && t < block.end) {
+    const [x, y] = xy(47.3822, 8.5140), r = Math.max(26, 260 * metre);
+    g.beginPath(); g.arc(x, y, r + pulse * 4, 0, 7); g.fillStyle = "#9887ef40"; g.fill(); g.lineWidth = 2.5; g.strokeStyle = "#9887ef"; g.stroke();
+    tag(x, y - r - 14, "Injected: road blocked");
+  }
+  pills = vehicles.map(id => { const p = position(id, t); if (!p) return null; const [x, y] = xy(p[0], p[1]); return {id, x, y, px: x, py: y, age: p[2], d: f.v[id]}; }).filter(Boolean);
+  for (let k = 0; k < 60; k++) for (let i = 0; i < pills.length; i++) for (let j = i + 1; j < pills.length; j++) {
+    const a = pills[i], b = pills[j], dx = b.px - a.px, dy = b.py - a.py, ow = 58 - Math.abs(dx), oh = 29 - Math.abs(dy);
+    if (ow > 0 && oh > 0) { const s = (dy > 0 || (dy === 0 && i < j) ? 1 : -1) * oh * .26; a.py -= s; b.py += s; }
+  }
+  for (const p of pills) {
+    p.px = clamp(p.px, 32, W - 32); p.py = clamp(p.py, 18, H - 18);
+    if (Math.hypot(p.px - p.x, p.py - p.y) > 9) { g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.px, p.py); g.lineWidth = 1.5; g.strokeStyle = "#a9abad"; g.stroke(); g.beginPath(); g.arc(p.x, p.y, 3.5, 0, 7); g.fillStyle = "#efefef"; g.fill(); }
+  }
+  for (const p of pills) {
+    const s = p.d ? p.d[1] : -1, obs = p.d && p.d[2] != null ? severity(p.d[2]) : -1;
+    const own = R.summary.faults.find(x => x.id !== "F2" && x.id !== "F6" && t >= x.start && t < x.end && x.hit.includes(p.id));
+    if (own) { g.beginPath(); g.roundRect(p.px - 34, p.py - 20, 68, 40, 20); g.lineWidth = 2.5; g.setLineDash([6, 5]); g.strokeStyle = "#9887ef"; g.stroke(); g.setLineDash([]); tag(p.px, p.py + (p.py < 60 ? 34 : -32), own.short); }
+    g.beginPath(); g.roundRect(p.px - 26, p.py - 12.5, 52, 25, 12.5);
+    g.fillStyle = s < 0 ? "#3a3d40" : FILL[s]; g.fill();
+    g.lineWidth = 3.5; g.strokeStyle = obs < 0 ? "#a9abad" : STATUS[obs]; if (obs < 0) g.setLineDash([5, 4]); g.stroke(); g.setLineDash([]);
+    g.fillStyle = s === 1 ? "#191919" : "#fff"; g.font = "600 14px 'Segoe UI',system-ui,sans-serif"; g.textAlign = "center"; g.fillText(p.id, p.px, p.py + 5);
+  }
+}
+function tag(x, y, text) {
+  g.font = "600 15px 'Segoe UI',system-ui,sans-serif"; g.textAlign = "center"; const w = g.measureText(text).width + 18;
+  x = clamp(x, w / 2 + 8, W - w / 2 - 8); y = Math.max(y, 22);
+  g.beginPath(); g.roundRect(x - w / 2, y - 13, w, 25, 5); g.fillStyle = "#9887ef"; g.fill(); g.fillStyle = "#14121f"; g.fillText(text, x, y + 5);
+}
+const HIT = {F1: ["83-3", "Injected: GPS jump"], F3: ["72-1", "Injected: silent"], F4: ["33-1", "Injected: no position"], F5: ["83-4", "Injected: detour"], F7: ["72-3", "Injected: wrong input"], F8: ["83-1", "Injected: wrong input"]};
+for (const f of R.summary.faults) { f.hit = HIT[f.id] ? [HIT[f.id][0]] : []; f.short = HIT[f.id] ? HIT[f.id][1] : ""; }
+
+/* ---------- panels ---------- */
+function drawModel(t) {
+  const f = frameAt(t);
+  for (const v of vehicles) {
+    const r = $("#r" + v), d = f.v[v], [, bar, p, say, obs] = r.children, u = bar.firstChild;
+    r.classList.toggle("off", !d);
+    if (!d) { u.style.width = 0; p.textContent = ""; say.textContent = "off duty"; obs.textContent = ""; continue; }
+    u.style.width = d[0] * 100 + "%"; u.style.background = STATUS[d[1]];
+    p.textContent = pct(d[0]); say.textContent = SAYS[d[1]];
+    const o = d[2] == null ? -1 : severity(d[2]);
+    obs.innerHTML = o < 0 ? "no usable data" : `${delay(d[2])} <span style="color:${STATUS[o]}">${["●", "▲", "■"][o]}</span>`;
+    r.classList.toggle("clash", o >= 0 && (o > 0) !== (d[1] > 0));
+  }
+}
+const PX = 52, PW = 400, PY = 12, PH = 100;
+const cx = t => PX + PW * (t - R.start) / (R.end - R.start), cy = x => PY + PH * (1 - x);
+function drawHindsight(t) {
+  const n = Math.floor((t - R.start) / 30) + 1, fs = R.frames.slice(0, n), last = fs[fs.length - 1];
+  const path = k => { let pen = false; return fs.map(f => { const y = f.rolling[k]; if (y == null) { pen = false; return ""; } const s = (pen ? "L" : "M") + cx(f.t).toFixed(1) + " " + cy(y).toFixed(1); pen = true; return s; }).join(""); };
+  const ends = [["precision", "Precision", "#338ced"], ["recall", "Recall", "#e76624"]].filter(e => last.rolling[e[0]] != null).map(e => [...e, last.rolling[e[0]], cy(last.rolling[e[0]])]);
+  if (ends.length === 2 && Math.abs(ends[0][4] - ends[1][4]) < 15) { const top = ends[0][3] >= ends[1][3] ? 0 : 1, m = (ends[0][4] + ends[1][4]) / 2; ends[top][5] = m - 7.5; ends[1 - top][5] = m + 7.5; }
+  const right = cx(t) > 330;
+  $("#hind svg").innerHTML = [0, .5, 1].map(y => `<line x1="${PX}" x2="${PX + PW}" y1="${cy(y)}" y2="${cy(y)}" stroke="#303234"/><text x="${PX - 8}" y="${cy(y) + 4}" text-anchor="end">${y * 100}%</text>`).join("") +
+    `<line x1="${PX}" x2="${PX + PW}" y1="${cy(.6)}" y2="${cy(.6)}" stroke="#8b8e91" stroke-dasharray="5 4"/><text x="${PX + PW + 6}" y="${cy(.6) + 4}">limit</text>` +
+    ["07:00", "08:00", "09:00"].map(h => `<text x="${cx(hm(h))}" y="${PY + PH + 18}" text-anchor="middle">${h}</text>`).join("") +
+    ends.map(e => `<path d="${path(e[0])}" fill="none" stroke="${e[2]}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${cx(last.t)}" cy="${e[4]}" r="4.5" fill="${e[2]}" stroke="#191919" stroke-width="2"/>`).join("") +
+    `<g transform="translate(${PX + 6},${PY + PH - 22})">` + ends.map((e, i) => `<line x1="${i * 140}" x2="${i * 140 + 16}" y1="10" y2="10" stroke="${e[2]}" stroke-width="3"/><text x="${i * 140 + 22}" y="15" style="fill:#efefef">${e[1]} ${pct(e[3])}</text>`).join("") + "</g>";
+  const c = last.total;
+  $("#grades").innerHTML = [["Graded so far", c.n], ["Correct", c.tp + c.tn], ["Missed delays", c.fn], ["False alarms", c.fp]].map(([a, b]) => `<div><span>${a}</span><b>${b.toLocaleString("en")}</b></div>`).join("");
+}
+function drawRules(t, v) {
+  for (const k of Object.keys(R.rules)) {
+    const hits = R.triggers.filter(x => x.rule === k && x.t <= t && x.t >= R.start), c = $("#c" + k), last = hits[hits.length - 1];
+    c.className = "chip" + (hits.length ? " seen" : "") + (last && v - videoOf(last.t) < 4.5 ? " hot" : "");
+    c.lastChild.textContent = hits.length > 1 ? "×" + hits.length : "";
+  }
+}
+let pinned = null;
+function drawAgent(t, v) {
+  const seg = segAt(v), open = R.incidents.filter(i => i.opened <= t && i.opened >= R.start);
+  let cur = pinned && open.find(i => i.id === pinned) || seg.focus && open.find(i => i.id === seg.focus) || open[open.length - 1];
+  $("#atitle").textContent = cur ? cur.id + (pinned === cur.id ? " (pinned)" : "") : "Investigation agent";
+  const past = cur ? cur.steps.filter(s => s.t <= t) : [], rev = past.length ? past[past.length - 1].revision : 0;
+  const starts = []; for (const s of past) if (s.n === 1) starts.push(videoOf(s.t));
+  let shown = starts.length - 1; while (shown > 0 && starts[shown] - starts[shown - 1] < 6) shown--;     // quick revisions update in place
+  const now = past.filter(s => s.revision === rev), begin = now.length ? now[0].t : 0, since = v - (starts[shown] || 0);
+  $("#asub").textContent = cur ? `${cur.vehicles.length > 4 ? cur.vehicles.length + " buses" : cur.vehicles.join(", ")} · investigated ${clock(begin).slice(0, 5)}` : "waiting for a trigger";
+  for (let n = 1; n <= 13; n++) {
+    const el = $("#s" + n), s = now.filter(s => s.n === n).pop(), late = s && s.t > begin;
+    el.style.opacity = s ? clamp((late ? v - videoOf(s.t) : since - n * .24) * 5, 0, 1) : 0;
+    if (!s) continue;
+    el.children[1].textContent = s.title;
+    let text = s.text.replaceAll("Zürich, ", "").replaceAll("live_delay, last_delay, overdue", "delay inputs");
+    if (n === 8) text = text.split(" Raised by")[0];
+    el.children[2].textContent = (late ? clock(s.t).slice(0, 5) + " " : "") + text;
+  }
+  $("#inc").innerHTML = open.slice(-8).map(i => `<span data-i="${i.id}" class="${cur && i.id === cur.id ? "cur" : ""}">${i.closed && i.closed <= t ? "✓" : "○"} ${i.id}</span>`).join("");
+}
+function drawCaption(v) {
+  const s = segAt(v), c = $("#caption");
+  if (c.dataset.s !== String(s.v0)) { c.dataset.s = s.v0; c.innerHTML = `<div class="k ${s.inj ? "inj" : ""}">${s.k}${s.inj ? " (the system is not told)" : ""}</div><h1>${s.h}</h1><p>${s.p}</p>`; }
+  const same = (story[story.indexOf(s) - 1] || {}).h === s.h;      // scene continues: no second fade-in
+  c.style.opacity = same ? 1 : clamp((v - s.v0) * 4, 0, 1);
+}
+
+/* ---------- intro and outro ---------- */
+const NODES = [
+  [120, "Vehicle data", ["12 buses, a message every 10 s:", "position, speed, doors, stops"], .8],
+  [560, "Random forest", ["Every 30 s: how likely is this", "bus 3+ min late within 10 min?"], 2.2],
+  [1000, "Monitoring layer", ["13 rules compare predictions", "with what is really observed"], 3.8],
+  [1440, "Investigation agent", ["Finds the cause, proposes a fix", "and verifies that it worked"], 5.6]];
+$("#intro").innerHTML = `<h1>Who checks the model<br>while it is running?</h1><div class="sub">A small model predicts disruptions on Zurich trolleybuses in real time. A second layer checks it in hindsight, and an agent investigates when something is wrong.</div><svg width="1920" height="1080"></svg>`;
+function drawIntro(v) {
+  const on = t => clamp((v - t) * 2.5, 0, 1), y = 560, w = 360, h = 170;
+  let s = "";
+  NODES.forEach(([x, title, lines, t], i) => {
+    s += `<g opacity="${on(t)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#191919" stroke="#55585b" stroke-width="2"/><text x="${x + 24}" y="${y + 50}" font-size="27" font-weight="600" fill="#fff">${title}</text>` +
+      lines.map((l, k) => `<text x="${x + 24}" y="${y + 93 + k * 29}" font-size="20" fill="#c9cbcd">${l}</text>`).join("") + "</g>";
+    if (i) { const a = x - 80, o = on(t); s += `<g opacity="${o}"><line x1="${a + 4}" x2="${x - 14}" y1="${y + 85}" y2="${y + 85}" stroke="#8b8e91" stroke-width="3"/><path d="M${x - 16} ${y + 77}l12 8-12 8z" fill="#8b8e91"/></g>`;
+      for (let k = 0; k < 2; k++) { const f = (v * .8 + k / 2 + i * .2) % 1; s += `<circle cx="${a + 6 + f * 58}" cy="${y + 85}" r="5" fill="#338ced" opacity="${o * Math.sin(f * Math.PI)}"/>`; } }
+  });
+  const o = on(7.6), p = `M1180 ${y + h + 8}V${y + h + 70}H740V${y + h + 18}`;
+  s += `<g opacity="${o}"><path d="${p}" fill="none" stroke="#e76624" stroke-width="3"/><path d="M732 ${y + h + 20}l8-13 8 13z" fill="#e76624"/><text x="960" y="${y + h + 104}" font-size="21" fill="#efefef" text-anchor="middle">Hindsight: ten minutes later the real outcome is known, and every prediction is graded</text></g>`;
+  s += `<text x="120" y="1000" font-size="19" fill="#a9abad" opacity="${on(8.6)}">Simulation: recorded ZTBus missions from different 2022 days, replayed as one fleet. Eight faults are injected on purpose and marked in violet.</text>`;
+  $("#intro svg").innerHTML = s;
+}
+const S = R.summary, M = R.model, found = S.faults.filter(f => f.detected).length, right = S.faults.filter(f => f.cause_correct).length;
+const wait = s => s < 60 ? (s ? s + " s" : "at once") : Math.round(s / 60 * 10) / 10 + " min";
+const CAUSE = {gps_fault: "Faulty GPS", road_disruption: "Road disruption", feed_problem: "Feed interrupted", missing_data: "Incomplete data", route_diversion: "Diversion", model_input_error: "Corrupted model input"};
+$("#outro").innerHTML = `<h1 style="font-size:46px">${found} of ${S.faults.length} injected faults found, ${right} explained correctly</h1>
+<table><tr><th>Injected fault</th><th>Found after</th><th>Rules violated</th><th>True cause</th><th>Agent's conclusion</th></tr>` +
+  S.faults.map(f => `<tr><td>${f.label}</td><td>${f.detected ? wait(f.latency_s) : "not found"}</td><td>${f.rules.join(", ")}</td><td>${CAUSE[f.truth]}</td><td class="${f.cause_correct ? "ok" : "no"}">${f.cause_correct ? "✓ correct" : "✗ wrong"}</td></tr>`).join("") + `</table>
+<div class="facts"><div><b>${pct(M.test_all.precision)} / ${pct(M.test_all.recall)}</b>precision / recall of the model on all of 2022, unseen in training</div>
+<div><b>${pct(M.test_onset_only.recall)}</b>recall when the bus is not late yet: the real weak spot, and why a second layer is needed</div>
+<div><b>${S.triggers_from_real_data} of ${S.triggers_from_real_data + R.triggers.filter(t => t.injected).length}</b>triggers came from the real data itself, not from an injected fault</div>
+<div><b>${Math.round(S.scoring_ms_median)} ms</b>to score the whole fleet, with a ${(M.model_size_kb / 1024).toFixed(1)} MB model</div></div>
+<div class="sub" style="font-size:20px;margin-top:38px;color:#a9abad">The faults and the rules were designed together, so this shows that the system works as intended. It is not an independent benchmark.</div>`;
+
+/* ---------- player ---------- */
+function render(v) {
+  v = clamp(v, 0, TOTAL);
+  const a = v < INTRO ? clamp((INTRO - v) * 2, 0, 1) : 0, b = v > SIM_END ? clamp((v - SIM_END) * 2, 0, 1) : 0;
+  $("#intro").style.display = a ? "block" : "none"; $("#intro").style.opacity = a;
+  $("#outro").style.display = b ? "block" : "none"; $("#outro").style.opacity = b;
+  if (a) drawIntro(v);
+  const w = clamp(v, INTRO, SIM_END - .001), t = simAt(w);
+  $("#clock").innerHTML = `<small>simulated time</small>${clock(t)}`;
+  drawCaption(w); drawMap(t, w); drawModel(t); drawHindsight(t); drawRules(t, w); drawAgent(t, w);
+}
+window.TOTAL = TOTAL; window.render = render;
+const record = location.search.includes("record");
+if (record) { document.body.classList.add("record"); render(0); }
+else {
+  let v = 0, playing = false, before = 0;
+  const fit = () => { const k = Math.min(innerWidth / 1920, (innerHeight - 44) / 1080); $("#stage").style.transform = `translate(${(innerWidth - 1920 * k) / 2}px,0) scale(${k})`; };
+  const show = () => { $("#seek").value = v; $("#pos").textContent = `${Math.floor(v / 60)}:${two(Math.floor(v % 60))} / ${Math.floor(TOTAL / 60)}:${two(Math.floor(TOTAL % 60))}`; render(v); };
+  const toggle = x => { playing = x; $("#play").textContent = x ? "Pause" : "Play"; if (x) { if (v >= TOTAL) v = 0; before = performance.now(); requestAnimationFrame(loop); } };
+  const loop = now => { if (!playing) return; v += (now - before) / 1000 * $("#speed").value; before = now; if (v >= TOTAL) { v = TOTAL; toggle(false); } show(); if (playing) requestAnimationFrame(loop); };
+  $("#seek").max = TOTAL; $("#seek").oninput = e => { v = +e.target.value; show(); };
+  $("#play").onclick = () => toggle(!playing);
+  document.addEventListener("keydown", e => { if (e.code === "Space" && e.target.tagName !== "BUTTON") { e.preventDefault(); toggle(!playing); } });
+  $("#inc").onclick = e => { const i = e.target.dataset.i; if (i) { pinned = pinned === i ? null : i; show(); } };
+  $("#map").onmousemove = e => {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, p = pills.find(p => Math.abs(p.px - x) < 28 && Math.abs(p.py - y) < 15), tip = $("#tip");
+    tip.style.display = p ? "block" : "none"; if (!p) return;
+    tip.style.left = clamp(x + 16, 0, W - 330) + "px"; tip.style.top = clamp(y + 16, 0, H - 110) + "px";
+    tip.innerHTML = `<b>Bus ${p.id}</b> (${R.fleet[p.id].replace("_", ", recorded ")})<br>` + (p.d ? `Model: ${pct(p.d[0])}, ${SAYS[p.d[1]]}<br>Observed: ${p.d[2] == null ? "no usable data" : delay(p.d[2])}<br>Data complete: ${pct(p.d[3])}` : "Off duty");
+  };
+  addEventListener("resize", fit); fit(); show(); toggle(true);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+{
+ "question": "live delay >= 180s at any time in the next 10 min",
+ "train": "2019-04 .. 2021-07-01",
+ "validation": "2021-07-01 .. 2022-01-01",
+ "test": "2022-01-01 .. 2022-12",
+ "threshold": 0.3939,
+ "severe_share": 0.4552,
+ "model_size_kb": 2640,
+ "test_all": {
+  "rows": 307936,
+  "positives": 43130,
+  "prevalence": 0.1401,
+  "roc_auc": 0.9573,
+  "pr_auc": 0.8825,
+  "brier": 0.0404,
+  "precision": 0.865,
+  "recall": 0.7368,
+  "false_positive_rate": 0.0187
+ },
+ "test_baseline_current_delay": {
+  "rows": 307936,
+  "positives": 43130,
+  "prevalence": 0.1401,
+  "roc_auc": 0.9457,
+  "pr_auc": 0.8393,
+  "brier": null,
+  "precision": 0.9643,
+  "recall": 0.5357,
+  "false_positive_rate": 0.0032
+ },
+ "test_onset_only": {
+  "rows": 283977,
+  "positives": 20027,
+  "prevalence": 0.0705,
+  "roc_auc": 0.9099,
+  "pr_auc": 0.5747,
+  "brier": 0.0429,
+  "precision": 0.6523,
+  "recall": 0.4352,
+  "false_positive_rate": 0.0176
+ },
+ "test_onset_baseline_current_delay": {
+  "rows": 283977,
+  "positives": 20027,
+  "prevalence": 0.0705,
+  "roc_auc": 0.8874,
+  "pr_auc": 0.4697,
+  "brier": null,
+  "precision": 0.0,
+  "recall": 0.0,
+  "false_positive_rate": 0.0
+ },
+ "severity_confusion": {
+  "normal": {
+   "normal": 259847,
+   "moderate": 4884,
+   "severe": 75
+  },
+  "moderate": {
+   "normal": 10986,
+   "moderate": 24924,
+   "severe": 461
+  },
+  "severe": {
+   "normal": 364,
+   "moderate": 1808,
+   "severe": 4587
+  }
+ },
+ "calibration": [
+  {
+   "predicted": 0.016,
+   "observed": 0.02,
+   "rows": 244368
+  },
+  {
+   "predicted": 0.141,
+   "observed": 0.174,
+   "rows": 15501
+  },
+  {
+   "predicted": 0.246,
+   "observed": 0.282,
+   "rows": 6797
+  },
+  {
+   "predicted": 0.348,
+   "observed": 0.385,
+   "rows": 4790
+  },
+  {
+   "predicted": 0.449,
+   "observed": 0.482,
+   "rows": 4095
+  },
+  {
+   "predicted": 0.548,
+   "observed": 0.605,
+   "rows": 3565
+  },
+  {
+   "predicted": 0.647,
+   "observed": 0.74,
+   "rows": 2300
+  },
+  {
+   "predicted": 0.748,
+   "observed": 0.799,
+   "rows": 1976
+  },
+  {
+   "predicted": 0.851,
+   "observed": 0.929,
+   "rows": 1825
+  },
+  {
+   "predicted": 0.986,
+   "observed": 0.994,
+   "rows": 22719
+  }
+ ],
+ "importance": [
+  [
+   "live_delay",
+   0.4191
+  ],
+  [
+   "overdue",
+   0.3021
+  ],
+  [
+   "last_delay",
+   0.1731
+  ],
+  [
+   "trip_progress",
+   0.0189
+  ],
+  [
+   "stops_left",
+   0.0167
+  ],
+  [
+   "delay_change_5",
+   0.0124
+  ],
+  [
+   "since_stop_s",
+   0.0119
+  ],
+  [
+   "passengers",
+   0.0075
+  ],
+  [
+   "delay_change_3",
+   0.0061
+  ],
+  [
+   "speed_1min",
+   0.0053
+  ],
+  [
+   "speed_5min",
+   0.004
+  ],
+  [
+   "distance_5min",
+   0.0038
+  ],
+  [
+   "still_2min",
+   0.0024
+  ],
+  [
+   "delay_change_1",
+   0.0023
+  ],
+  [
+   "kw_2min",
+   0.0023
+  ],
+  [
+   "hour_sin",
+   0.0022
+  ],
+  [
+   "hour_cos",
+   0.002
+  ],
+  [
+   "still_5min",
+   0.0018
+  ],
+  [
+   "door_2min",
+   0.0018
+  ],
+  [
+   "temp_c",
+   0.0018
+  ],
+  [
+   "wind_kmh",
+   0.0013
+  ],
+  [
+   "weekday",
+   0.0009
+  ],
+  [
+   "rain",
+   0.0001
+  ],
+  [
+   "data_quality",
+   0.0001
+  ],
+  [
+   "snow",
+   0.0
+  ]
+ ]
+}

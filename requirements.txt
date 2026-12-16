@@ -1,0 +1,16 @@
+duckdb
+matplotlib
+pandas
+scikit-learn
+statsmodels
+ipykernel
+seaborn
+requests
+folium
+scikit-learn
+statsmodels
+mlflow 
+folium
+# Optional: playwright renders the simulation video, anthropic enables `monitoring.simulate --llm`
+# playwright
+# anthropic
